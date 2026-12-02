@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Neon Beacon: A Journey Between Two Worlds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root,:root[data-theme="dark"]{--bg:#07060d;--panel:rgba(14,11,26,.84);--ink:#ece9f7;--mute:#a79fc6;--mag:#ff2e88;--cyan:#19e3ff;--amber:#ffb938;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#07060d;--panel:rgba(14,11,26,.84);--ink:#ece9f7;--mute:#a79fc6}}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Barlow,system-ui,sans-serif;overflow:hidden}
+[hidden]{display:none!important}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#gl{position:fixed;inset:0;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 2px,transparent 2px 4px);mix-blend-mode:multiply}
+button{font:500 14px Barlow,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid rgba(25,227,255,.5);border-radius:3px;padding:7px 12px;cursor:pointer}
+button:hover{background:rgba(25,227,255,.16)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+#ttl{position:fixed;left:14px;top:calc(14px + env(safe-area-inset-top,0px));font:700 19px "Chakra Petch",sans-serif;letter-spacing:.04em;text-shadow:0 1px 10px rgba(7,6,13,.85)}
+#ttl small{display:block;font:400 13px Barlow,sans-serif;color:var(--ink);letter-spacing:0}
+#tr{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top,0px));display:flex;gap:8px}
+#fn{position:fixed;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column-reverse;gap:8px}
+#fn button{width:38px;height:38px;padding:0;border-radius:50%;font:700 15px "Chakra Petch",sans-serif}
+#fn button[aria-current="true"]{background:var(--mag);border-color:var(--mag);color:#fff;box-shadow:0 0 14px var(--mag)}
+#bt{position:fixed;left:12px;right:64px;max-width:460px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+.pn{background:var(--panel);border:1px solid rgba(25,227,255,.3);border-left:3px solid var(--mag);border-radius:4px;padding:12px 14px;backdrop-filter:blur(8px)}
+#ci{font-size:13px;color:var(--cyan)}
+#ch{margin:2px 0 6px;font:700 21px/1.2 "Chakra Petch",sans-serif}
+#cp{margin:0 0 10px;font-size:15px}
+.row{display:flex;gap:8px}.row .sp{flex:1}
+#dg{width:100%;accent-color:var(--mag);margin:6px 0 2px}
+#dl{font-size:14px;color:var(--mute)}
+#intro{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px;padding:24px 8vw;background:radial-gradient(120% 90% at 20% 30%,rgba(255,46,136,.28),rgba(7,6,13,.94) 60%);transition:opacity 1.2s}
+#intro.off{opacity:0;pointer-events:none}#intro.now{transition:none}
+#intro h1{margin:0;font:700 clamp(46px,10vw,118px)/.95 "Chakra Petch",sans-serif;text-shadow:0 0 28px rgba(255,46,136,.65)}
+#intro p{margin:0;max-width:34ch;font-size:19px}
+#intro .s{color:var(--cyan);font:500 20px "Chakra Petch",sans-serif}
+#intro .row{margin-top:10px}#intro button{font-size:16px;padding:10px 18px}
+#go{background:var(--mag);border-color:var(--mag);color:#fff}
+@media (prefers-reduced-motion:reduce){#intro{transition:none}}
+</style></head>
+<body>
+<canvas id="c" aria-label="Interactive 3D tower. Drag to rotate, click a floor to read."></canvas>
+<div id="gl"></div>
+<div id="ttl">Neon Beacon<small>A journey between two worlds</small></div>
+<div id="tr"><button id="q">Graphics: high</button><button id="rs">Reset view</button></div>
+<nav id="fn" aria-label="Tower floors"></nav>
+<div id="bt">
+  <div id="card" class="pn" hidden>
+    <div id="ci"></div><h2 id="ch"></h2><p id="cp"></p>
+    <div class="row"><button id="pv">Previous floor</button><button id="nx">Next floor</button><span class="sp"></span><button id="cl">Close</button></div>
+  </div>
+  <div class="pn"><label for="dg" id="dl"></label><input id="dg" type="range" min="0" max="180" step="1" value="0"></div>
+</div>
+<div id="intro">
+  <h1>Neon Beacon</h1>
+  <span class="s">A journey between two worlds</span>
+  <p>“Technology can open the road. We decide how far to walk.”</p>
+  <p>English project: dreams in the digital age. Drag the tower to turn the city from neon day to blackout.</p>
+  <div class="row"><button id="go">Enter the tower</button><button id="skip">Skip intro</button></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+const F=[
+{n:"Introduction",h:"Every generation inherits a new sky",t:"Ours is made of screens, signals and code. This project asks what it means to chase a dream inside it. Replace this text with your own hook."},
+{n:"Opportunity",h:"The door is open",t:"Online courses, open tools and global communities let a student in Da Lat learn what once required a city abroad. Add your first main point here."},
+{n:"Challenge",h:"The noise gets loud",t:"The same networks that connect us can flood us. Comparison and endless choice make it easy to lose our direction. Add your second main point here."},
+{n:"Example",h:"A real story",t:"Replace this with a person, a startup or a creator who used technology to reach a goal. Name them and say exactly what they did."},
+{n:"Counter-view",h:"The other side",t:"Some people say technology weakens real effort and real friendship. They have a point: a tool only helps those who still choose to do the work."},
+{n:"Solution",h:"Keep your own light on",t:"Set one goal. Choose tools that serve it. Protect time offline. Ask for help from people, not only from algorithms."},
+{n:"Conclusion",h:"You decide how far to walk",t:"Technology opens the road, but we choose the direction and who we become along the way. Finish with your own closing line."}];
+const $=s=>document.querySelector(s),RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const cv=$("#c"),ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true}),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,.1,300);
+let hi=true;
+function size(){ren.setPixelRatio(hi?Math.min(devicePixelRatio||1,2):1);ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+const C1=new THREE.Color(0xc5b7cd),C2=new THREE.Color(0x05040c),bg=new THREE.Color();
+sc.fog=new THREE.FogExp2(0xc5b7cd,.012);
+const amb=new THREE.AmbientLight(0x6655aa,.5),pm=new THREE.PointLight(0xff2e88,2,60),pc=new THREE.PointLight(0x19e3ff,2,60);
+pm.position.set(8,10,6);pc.position.set(-8,6,-6);sc.add(amb,pm,pc);
+// window texture
+const wc=document.createElement("canvas");wc.width=64;wc.height=32;const g=wc.getContext("2d");
+for(let x=0;x<16;x++)for(let y=0;y<8;y++)if(Math.random()<.55){g.fillStyle=Math.random()<.5?"#ff2e88":"#19e3ff";g.fillRect(x*4+1,y*4+1,2,2)}
+const tex=new THREE.CanvasTexture(wc);tex.magFilter=THREE.NearestFilter;
+// ground
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(300,300),new THREE.MeshStandardMaterial({color:0x08060f,roughness:.3,metalness:.7}));
+ground.rotation.x=-Math.PI/2;sc.add(ground);
+const grid=new THREE.GridHelper(120,48,0xff2e88,0x2b1750);grid.position.y=.02;grid.material.transparent=true;sc.add(grid);
+// city
+const cm=new THREE.MeshStandardMaterial({color:0x0e0c1c,emissive:0xffffff,emissiveMap:tex,roughness:.6});
+for(let i=0;i<70;i++){const a=Math.random()*6.283,r=8+Math.random()*26,h=2+Math.random()*(r<16?12:8),w=1+Math.random()*2;
+const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),cm);b.position.set(Math.cos(a)*r,h/2,Math.sin(a)*r);sc.add(b)}
+// tower
+const tw=new THREE.Group(),H=1.7,FH=1.9,edges=[],mats=[],bcs=[];tw.scale.setScalar(H/FH);tw.position.y=.35;sc.add(tw);
+const wc2=document.createElement("canvas");wc2.width=wc2.height=32;const g2=wc2.getContext("2d");
+for(let x=0;x<4;x++)for(let y=0;y<8;y++)if(Math.random()<.75){g2.fillStyle=["#9c7a64","#b08a6e","#7f6f8f"][(Math.random()*3)|0];g2.fillRect(x*8+1,y*4+1,6,2)}
+const tx=new THREE.CanvasTexture(wc2);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(3.5,8);tx.magFilter=THREE.NearestFilter;
+const glass=new THREE.MeshStandardMaterial({color:0x1b1b27,roughness:.35,metalness:.3,emissive:0xffffff,emissiveMap:tx});
+const dark=new THREE.MeshStandardMaterial({color:0x15151f,roughness:.4,metalness:.4});
+const pod=new THREE.MeshStandardMaterial({color:0x2c2226,roughness:.25,metalness:.4,emissive:0xffffff,emissiveMap:tx});
+const roofM=new THREE.MeshStandardMaterial({color:0x2a3050,roughness:.3,metalness:.5});
+mats.push(glass,pod);const BH=F.length*FH;
+function add(geo,mat,x,y,z){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);tw.add(m);return m}
+function wedge(w,r,d,dir,mat,x,y,z){const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(w,0);dir>0?s.lineTo(w,r):s.lineTo(0,r);s.closePath();
+const gm=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false});gm.translate(-w/2,0,-d/2);return add(gm,mat,x,y,z)}
+// twin towers, slanted roofs, spires, bridges
+add(new THREE.BoxGeometry(1.4,BH,1.7),glass,-.8,BH/2,-.2);add(new THREE.BoxGeometry(1.4,BH,1.7),glass,.8,BH/2,-.2);
+wedge(1.4,.85,1.7,-1,dark,-.8,BH,-.2);wedge(1.4,.8,1.7,1,dark,.8,BH,-.2);
+const spire=(x,y,h)=>{add(new THREE.ConeGeometry(.07,h,8),dark,x,y+h/2,-.2);bcs.push(add(new THREE.SphereGeometry(.1,12,10),new THREE.MeshBasicMaterial({color:0xffb938}),x,y+h,-.2))};
+spire(-1.3,BH+.85,2.5);spire(1.3,BH+.8,2.7);
+add(new THREE.BoxGeometry(.5,.22,.9),dark,0,BH-1.8,-.2);add(new THREE.BoxGeometry(.5,.22,.9),dark,0,BH-4,-.2);
+// faceted podium
+add(new THREE.BoxGeometry(1,6.4,1.3),pod,-.93,3.2,1);add(new THREE.BoxGeometry(1,6.4,1.3),pod,.12,3.2,1);
+wedge(1,1.1,1.3,1,roofM,-.93,6.4,1);wedge(1,1.1,1.3,-1,roofM,.12,6.4,1);
+// plinth
+const pt=[[-2.8,-1.8],[2.6,-2.2],[3.4,.6],[.2,2.6],[-2.6,1.4]],ps=new THREE.Shape();pt.forEach((p,i)=>i?ps.lineTo(p[0],-p[1]):ps.moveTo(p[0],-p[1]));
+const pg=new THREE.ExtrudeGeometry(ps,{depth:.35,bevelEnabled:false});
+const pl=add(pg,dark,0,-.35,0);pl.rotation.x=-Math.PI/2;
+const pl2=add(pg,new THREE.MeshStandardMaterial({color:0x4a5163,roughness:.5}),0,-.34,0);pl2.rotation.x=-Math.PI/2;pl2.scale.set(.88,.88,1);
+// clickable floors (invisible slices) with outline frames
+F.forEach((f,i)=>{const gm=new THREE.BoxGeometry(3.2,FH-.04,2.7),m=add(gm,new THREE.MeshBasicMaterial({visible:false}),0,i*FH+FH/2,.3);m.userData.i=i;
+const e=new THREE.LineSegments(new THREE.EdgesGeometry(gm),new THREE.LineBasicMaterial({color:i%2?0x19e3ff:0xff2e88,transparent:true}));e.position.copy(m.position);tw.add(e);edges.push(e)});
+const pb=new THREE.PointLight(0xffb938,.3,40);pb.position.set(0,BH+2,.5);tw.add(pb);
+const sun=new THREE.DirectionalLight(0xffd9e6,1.3);sun.position.set(-10,12,8);sc.add(sun);
+const S1=new THREE.Color(0x6f9bdc),S2=new THREE.Color(0x01020a),tp=new THREE.Color();
+// rain
+const N=800,rp=new Float32Array(N*6);
+for(let i=0;i<N;i++){const x=(Math.random()-.5)*60,y=Math.random()*26,z=(Math.random()-.5)*60;rp.set([x,y,z,x+.08,y-.7,z],i*6)}
+const rg=new THREE.BufferGeometry();rg.setAttribute("position",new THREE.BufferAttribute(rp,3));
+const rm=new THREE.LineBasicMaterial({color:0x9fd8ff,transparent:true,opacity:.2}),rain=new THREE.LineSegments(rg,rm);rain.frustumCulled=false;sc.add(rain);
+// state + ui
+let deg=0,sel=null,flash=0,T=0;const cs={az:.6,R:46,ty:7.5},tg={R:46,ty:7.5};
+const navb=F.map((f,i)=>{const b=document.createElement("button");b.textContent=i+1;b.title="Floor "+(i+1)+": "+f.n;b.setAttribute("aria-label","Floor "+(i+1)+": "+f.n);b.onclick=()=>select(i);$("#fn").appendChild(b);return b});
+function label(){const s=deg<60?"Neon day. Every door is open.":deg<120?"Static. The signal gets noisy.":"Blackout. Only your own light is left.";$("#dl").textContent=Math.round(deg)+"° "+s}
+function setDeg(v){deg=Math.min(180,Math.max(0,v));$("#dg").value=deg;label()}
+function select(i){sel=i;const o=i!==null;tg.ty=o?i*H+H/2:7.5;tg.R=o?(innerWidth<700?12:9.5):24;$("#card").hidden=!o;
+if(o){$("#ci").textContent="Floor "+(i+1)+" of 7: "+F[i].n;$("#ch").textContent=F[i].h;$("#cp").textContent=F[i].t}
+navb.forEach((b,k)=>b.setAttribute("aria-current",k===i?"true":"false"))}
+$("#dg").oninput=e=>setDeg(+e.target.value);
+$("#pv").onclick=()=>select(Math.max(0,sel-1));$("#nx").onclick=()=>select(Math.min(6,sel+1));$("#cl").onclick=()=>select(null);
+$("#rs").onclick=()=>{setDeg(0);select(null)};
+$("#q").onclick=()=>{hi=!hi;$("#q").textContent="Graphics: "+(hi?"high":"low");size();rg.setDrawRange(0,(hi?N:N/2)*2)};
+$("#go").onclick=()=>{$("#intro").classList.add("off");tg.R=24};
+$("#skip").onclick=()=>{$("#intro").classList.add("off","now");cs.R=tg.R=24};
+addEventListener("keydown",e=>{if(sel===null)return;if(e.key==="ArrowRight")$("#nx").click();if(e.key==="ArrowLeft")$("#pv").click();if(e.key==="Escape")select(null)});
+const ray=new THREE.Raycaster(),v2=new THREE.Vector2();
+function pick(e){v2.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(v2,cam);
+const h=ray.intersectObjects(tw.children).find(x=>x.object.userData.i!==undefined);select(h?h.object.userData.i:null)}
+let dn=false,mv=0,lx=0;
+cv.addEventListener("pointerdown",e=>{dn=true;mv=0;lx=e.clientX;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",e=>{if(!dn)return;const dx=e.clientX-lx;lx=e.clientX;mv+=Math.abs(dx);setDeg(deg+dx*.4)});
+cv.addEventListener("pointerup",e=>{dn=false;if(mv<5)pick(e)});
+addEventListener("resize",size);
+// loop
+const gl=$("#gl");
+function loop(){requestAnimationFrame(loop);T+=.016;const t=deg/180,pw=1-t;
+const fl=(!RM&&t>.45&&Math.random()<.1*t)?.15:1;
+cm.emissiveIntensity=.05+.95*pw*fl;mats.forEach(m=>m.emissiveIntensity=.08+pw*fl);
+edges.forEach((e,k)=>e.material.opacity=(k===sel?1:.12)*(.3+.7*pw)*fl);
+grid.material.opacity=.15+.6*pw;pm.intensity=.2+2*pw;pc.intensity=.2+2*pw;pb.intensity=.3+4*t;
+bcs.forEach(b=>b.scale.setScalar(1+t*1.5*(.7+.3*Math.sin(T*3))));
+if(!RM&&t>.6&&Math.random()<.004)flash=1;flash*=.9;
+amb.intensity=.6-.45*t+flash*2;sun.intensity=1.3*pw+.05;bg.lerpColors(C1,C2,t).addScalar(flash*.15);sc.fog.color.copy(bg);tp.lerpColors(S1,S2,t).addScalar(flash*.15);document.body.style.background="linear-gradient(#"+tp.getHexString()+",#"+bg.getHexString()+")";
+const sp2=.45+.5*t,a=rg.attributes.position.array;
+for(let i=0;i<N;i++){const k=i*6;a[k+1]-=sp2;a[k+4]-=sp2;if(a[k+1]<0){a[k+1]=26;a[k+4]=25.3}}
+rg.attributes.position.needsUpdate=true;rm.opacity=.12+.45*t;
+cs.az+=(.6+deg*Math.PI/180-cs.az)*.07;cs.R+=(tg.R-cs.R)*.06;cs.ty+=(tg.ty-cs.ty)*.07;
+cam.position.set(Math.sin(cs.az)*cs.R,cs.ty+cs.R*.14+1,Math.cos(cs.az)*cs.R);cam.lookAt(0,cs.ty,0);
+gl.style.opacity=RM?0:Math.max(0,t-.35)*.9;
+cv.style.transform=(!RM&&t>.5&&Math.random()<.05*t)?"translateX("+((Math.random()-.5)*12)+"px)":"";
+ren.render(sc,cam)}
+size();setDeg(0);select(null);loop();
+})();
+</script>
+</body></html>
